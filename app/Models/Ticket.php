@@ -56,7 +56,7 @@ class Ticket extends Model
     }
 
     /**
-     * Mapeia todo o histórico de respostas do chamado.
+     * Mapeia todas as respostas do chamado.
      * Busca mensagens relacionadas ordenadas cronologicamente.
      * Retorna a lista de TicketMessage pertencentes ao ticket.
      */
