@@ -1,0 +1,76 @@
+#Define os serviços que compõem o ambiente isolado do Help Desk IA.
+services:
+    app:
+        build: .
+        container_name: helpdesk_app
+        working_dir: /var/www/html
+        volumes:
+            - ./:/var/www/html
+        depends_on:
+            postgres:
+                condition: service_healthy
+        networks:
+            - helpdesk_network
+
+    nginx:
+        image: nginx:alpine
+        container_name: helpdesk_nginx
+        ports:
+            - "8000:80"
+        volumes:
+            - ./:/var/www/html
+            - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+        depends_on:
+            - app
+        networks:
+            - helpdesk_network
+
+    #Banco PostgreSQL com healthcheck para evitar que o queue suba antes do banco estar pronto.
+    postgres:
+        image: postgres:16-alpine
+        container_name: helpdesk_postgres
+        environment:
+            POSTGRES_DB: ${DB_DATABASE:-helpdesk}
+            POSTGRES_USER: ${DB_USERNAME:-helpdesk}
+            POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
+        ports:
+            - "5432:5432"
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-helpdesk} -d ${DB_DATABASE:-helpdesk}"]
+            interval: 5s
+            timeout: 5s
+            retries: 5
+        networks:
+            - helpdesk_network
+
+    queue:
+        build: .
+        container_name: helpdesk_queue
+        working_dir: /var/www/html
+        command: php artisan queue:work --tries=3 --sleep=3
+        volumes:
+            - ./:/var/www/html
+        depends_on:
+            postgres:
+                condition: service_healthy
+        networks:
+            - helpdesk_network
+
+    mailpit:
+        image: axllent/mailpit:latest
+        container_name: helpdesk_mailpit
+        ports:
+            - "1025:1025" # Porta SMTP usada pelo Laravel
+            - "8025:8025" # Interface Web para ver os e-mails enviados
+        networks:
+            - helpdesk_network
+
+#Rede interna para comunicação entre containers e volume persistente do PostgreSQL.
+networks:
+    helpdesk_network:
+        driver: bridge
+
+volumes:
+    postgres_data:
