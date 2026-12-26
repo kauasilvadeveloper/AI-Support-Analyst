@@ -1,0 +1,15 @@
+#!/bin/sh
+# Começo: Intercepta o comando git push antes de enviar commits ao repositório remoto.
+echo "Running PestPHP test suite..."
+
+# Meio: Executa os testes dentro do container app garantindo que nada quebrou.
+docker compose exec -T app ./vendor/bin/pest
+
+STATUS=$?
+if [ $STATUS -ne 0 ]; then
+  echo "❌ Tests failed! Fix them before pushing."
+  exit 1
+fi
+
+# Fim: Libera o push apenas se todos os testes passarem.
+echo "✅ All tests passed!"

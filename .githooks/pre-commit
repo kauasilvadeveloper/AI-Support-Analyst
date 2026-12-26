@@ -1,0 +1,15 @@
+#!/bin/sh
+# Começo: Intercepta o comando git commit antes da criação do commit.
+echo "Running Laravel Pint formatting check..."
+
+# Meio: Executa o Pint dentro do container app verificando apenas se há erros de formatação.
+docker compose exec -T app ./vendor/bin/pint --test
+
+STATUS=$?
+if [ $STATUS -ne 0 ]; then
+  echo "❌ Code formatting failed! Run 'docker compose exec app ./vendor/bin/pint' to fix it."
+  exit 1
+fi
+
+# Fim: Libera o commit caso a formatação esteja válida.
+echo "✅ Formatting looks good!"
