@@ -15,7 +15,7 @@ use Tests\TestCase;
 */
 
 pest()->extend(TestCase::class)
- // ->use(RefreshDatabase::class)
+    ->use(RefreshDatabase::class)
     ->in('Feature');
 
 /*
@@ -33,7 +33,6 @@ expect()->extend('toBeOne', function () {
     return $this->toBe(1);
 });
 
-uses(TestCase::class, RefreshDatabase::class)->in('Feature');
 /*
 |--------------------------------------------------------------------------
 | Functions
