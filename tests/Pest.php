@@ -33,6 +33,7 @@ expect()->extend('toBeOne', function () {
     return $this->toBe(1);
 });
 
+uses(TestCase::class, RefreshDatabase::class)->in('Feature');
 /*
 |--------------------------------------------------------------------------
 | Functions
