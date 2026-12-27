@@ -1,12 +1,9 @@
 <?php
 
+use App\Http\Controllers\Agent\TicketController as AgentTicketController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\TicketController;
 use Illuminate\Support\Facades\Route;
-
-Route::get('/', function () {
-    return view('welcome');
-});
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -21,3 +18,12 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/tickets', [TicketController::class, 'store'])->name('tickets.store');
 });
+
+Route::middleware(['auth', 'agent'])
+    ->prefix('agent')
+    ->name('agent.')
+    ->group(function () {
+        Route::get('/tickets', [AgentTicketController::class, 'index'])->name('tickets.index');
+        Route::get('/tickets/{ticket}', [AgentTicketController::class, 'show'])->name('tickets.show');
+        Route::post('/tickets/{ticket}/reply', [AgentTicketController::class, 'reply'])->name('tickets.reply');
+    });
